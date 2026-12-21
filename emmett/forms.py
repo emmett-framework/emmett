@@ -374,8 +374,9 @@ class ModelForm(BaseForm):
 
     async def _process(self, **kwargs):
         #: send record id to validators if needed
+        is_update = self.record._concrete
         current._dbvalidation_record_id_ = None
-        if self.record._concrete:
+        if is_update:
             current._dbvalidation_record_id_ = self._get_id_value()
         #: load super `_process`
         await super()._process(write_defaults=False)
@@ -407,8 +408,10 @@ class ModelForm(BaseForm):
         del current._dbvalidation_record_id_
         #: cleanup inputs
         if not self.processed or (self.accepted and not self.keepvalues):
+            # Use fresh defaults for a new entry without replacing the saved record.
+            display_record = self.model.new() if self.accepted and not is_update else self.record
             for field in self.fields:
-                self.input_params[field.name] = field.formatter(self.record[field.name])
+                self.input_params[field.name] = field.formatter(display_record[field.name])
         elif self.processed and not self.accepted and self.record._concrete:
             for field in self.writable_fields:
                 if field.type == "upload" and field.name not in self.params:
