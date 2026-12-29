@@ -379,6 +379,10 @@ class ModelForm(BaseForm):
             current._dbvalidation_record_id_ = self._get_id_value()
         #: load super `_process`
         await super()._process(write_defaults=False)
+        display_record = self.record
+        if self.accepted and not self.keepvalues and not self.record._concrete:
+            # Use fresh defaults for a new entry without replacing the saved record.
+            display_record = self.model.new()
         #: additional record logic
         if self.accepted:
             #: handle uploads
@@ -403,12 +407,14 @@ class ModelForm(BaseForm):
             self.record.update(self.params)
             if self.record.save():
                 self.params.id = self._get_id_value()
+            else:
+                display_record = self.record
         #: clear current from validation data
         del current._dbvalidation_record_id_
         #: cleanup inputs
         if not self.processed or (self.accepted and not self.keepvalues):
             for field in self.fields:
-                self.input_params[field.name] = field.formatter(self.record[field.name])
+                self.input_params[field.name] = field.formatter(display_record[field.name])
         elif self.processed and not self.accepted and self.record._concrete:
             for field in self.writable_fields:
                 if field.type == "upload" and field.name not in self.params:
