@@ -34,22 +34,23 @@ class FakeWSTransport:
     async def receive(self):
         return json_dump({"foo": "bar"})
 
-    async def send_str(self, data):
+    async def write_str(self, data):
         self._send_storage.append(data)
 
-    async def send_bytes(self, data):
+    async def write_bytes(self, data):
         self._send_storage.append(data)
 
 
 class FakeWsProto:
     def __init__(self):
-        self.transport = None
+        self.writer = None
 
     async def init(self):
-        self.transport = FakeWSTransport()
+        self.writer = FakeWSTransport()
+        return self.writer
 
     async def receive(self):
-        return sdict(data=await self.transport.receive())
+        return sdict(data=await self.writer.receive())
 
     def close(self):
         pass
@@ -64,7 +65,7 @@ class FakeWSContext(WSContext):
 
     @property
     def _send_storage(self):
-        return self._proto.transport._send_storage
+        return self._proto.writer._send_storage
 
 
 @contextmanager
