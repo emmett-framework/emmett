@@ -25,7 +25,7 @@ from ..debug import debug_handler, smart_traceback
 from .wrappers import Request, Response, Websocket
 
 
-_pkg_assets_path = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "assets"))
+_pkg_assets_path = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "assets")) + os.sep
 
 
 class HTTPHandler(_HTTPHandler):
@@ -41,12 +41,10 @@ class HTTPHandler(_HTTPHandler):
         #: handle internal assets
         if path.startswith("/__emmett__"):
             file_name = path[12:]
-            if not file_name:
+            if not file_name or file_name.endswith(".html"):
                 return self._http_response(404)
             static_file = os.path.realpath(os.path.join(_pkg_assets_path, file_name))
             if not static_file.startswith(_pkg_assets_path):
-                return self._http_response(404)
-            if os.path.splitext(static_file)[1] == "html":
                 return self._http_response(404)
             return self._static_response(static_file)
         #: handle app assets
