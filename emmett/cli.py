@@ -232,15 +232,9 @@ class EmmettGroup(click.Group):
 @click.option("--interface", type=click.Choice(["rsgi", "asgi"]), default="rsgi", help="Application interface.")
 @click.option(
     "--loop",
-    type=click.Choice(["auto", "asyncio", "rloop", "uvloop"]),
+    type=click.Choice(["auto", "asyncio", "rloop", "uvloop", "zuvloop"]),
     default="auto",
     help="Event loop implementation.",
-)
-@click.option(
-    "--task-impl",
-    type=click.Choice(["asyncio", "rust"]),
-    default="asyncio",
-    help="Async task implementation to use.",
 )
 @click.option(
     "--ssl-certfile",
@@ -256,7 +250,7 @@ class EmmettGroup(click.Group):
 )
 @click.option("--reloader/--no-reloader", is_flag=True, default=True, help="Runs with reloader.")
 @pass_script_info
-def develop_command(info, host, port, interface, loop, task_impl, ssl_certfile, ssl_keyfile, reloader):
+def develop_command(info, host, port, interface, loop, ssl_certfile, ssl_keyfile, reloader):
     os.environ["EMMETT_RUN_ENV"] = "true"
     app_target = info._get_import_name()
 
@@ -289,10 +283,9 @@ def develop_command(info, host, port, interface, loop, task_impl, ssl_certfile, 
         host=host,
         port=port,
         loop=loop,
-        task_impl=task_impl,
         log_level="debug",
         log_access=True,
-        runtime_mode="st",
+        runtime_mode="auto",
         ssl_certfile=ssl_certfile,
         ssl_keyfile=ssl_keyfile,
     )
@@ -302,29 +295,24 @@ def develop_command(info, host, port, interface, loop, task_impl, ssl_certfile, 
 @click.option("--host", "-h", default="0.0.0.0", help="The interface to bind to.")
 @click.option("--port", "-p", type=int, default=8000, help="The port to bind to.")
 @click.option("--workers", "-w", type=int, default=1, help="Number of worker processes. Defaults to 1.")
-@click.option("--threads", type=int, default=1, help="Number of worker threads.")
+@click.option("--threads", type=int, default=2, help="Number of worker threads.")
 @click.option("--blocking-threads", type=int, default=None, help="Number of worker blocking threads.")
-@click.option("--runtime-mode", type=click.Choice(["st", "mt"]), default="st", help="Server runtime mode.")
+@click.option("--runtime-mode", type=click.Choice(["auto", "st", "mt"]), default="auto", help="Server runtime mode.")
 @click.option("--interface", type=click.Choice(["rsgi", "asgi"]), default="rsgi", help="Application interface.")
 @click.option("--http", type=click.Choice(["auto", "1", "2"]), default="auto", help="HTTP version.")
 @click.option("--http-read-timeout", type=int, default=10_000, help="HTTP read timeout (in ms).")
 @click.option("--ws/--no-ws", is_flag=True, default=True, help="Enable websockets support.")
 @click.option(
     "--loop",
-    type=click.Choice(["auto", "asyncio", "rloop", "uvloop"]),
+    type=click.Choice(["auto", "asyncio", "rloop", "uvloop", "zuvloop"]),
     default="auto",
     help="Event loop implementation.",
-)
-@click.option(
-    "--task-impl",
-    type=click.Choice(["asyncio", "rust"]),
-    default="asyncio",
-    help="Async task implementation to use.",
 )
 @click.option("--log-level", type=click.Choice(LOG_LEVELS.keys()), default="info", help="Logging level.")
 @click.option("--access-log/--no-access-log", is_flag=True, default=False, help="Enable access log.")
 @click.option("--backlog", type=int, default=2048, help="Maximum number of connections to hold in backlog")
 @click.option("--backpressure", type=int, help="Maximum number of requests to process concurrently (per worker)")
+@click.option("--backpressure-timeout", type=int, default=3000, help="Backpressure timeout (in ms).")
 @click.option(
     "--ssl-certfile",
     type=click.Path(exists=True, file_okay=True, dir_okay=False, readable=True, path_type=pathlib.Path),
@@ -351,11 +339,11 @@ def serve_command(
     http_read_timeout,
     ws,
     loop,
-    task_impl,
     log_level,
     access_log,
     backlog,
     backpressure,
+    backpressure_timeout,
     ssl_certfile,
     ssl_keyfile,
 ):
@@ -366,7 +354,6 @@ def serve_command(
         host=host,
         port=port,
         loop=loop,
-        task_impl=task_impl,
         log_level=log_level,
         log_access=access_log,
         workers=workers,
@@ -375,6 +362,7 @@ def serve_command(
         runtime_mode=runtime_mode,
         backlog=backlog,
         backpressure=backpressure,
+        backpressure_timeout=backpressure_timeout,
         http=http,
         http_read_timeout=http_read_timeout,
         enable_websockets=ws,

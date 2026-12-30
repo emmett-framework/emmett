@@ -109,8 +109,10 @@ class Auth:
             if (
                 self.models["membership"]
                 .where(
-                    lambda m: (m.table[self.ext.relation_names["user"]] == user)
-                    & (m.table[self.ext.relation_names["group"]] == group)
+                    lambda m: (
+                        (m.table[self.ext.relation_names["user"]] == user)
+                        & (m.table[self.ext.relation_names["group"]] == group)
+                    )
                 )
                 .count()
             ):

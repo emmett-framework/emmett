@@ -1,6 +1,20 @@
 Emmett changelog
 ================
 
+Version 2.9
+-----------
+
+Released on December 30th 2026, codename Jedlik
+
+- Added Python 3.15 support
+- Dropped Python 3.10 support
+- Use RSGI spec 2.0
+- Use `meteorjson` in place of `orjson`
+- Removed `--task-impl` from `develop` and `serve`
+- Added `zuvloop` support
+- Added backpressure timeout to `serve` command
+- Revised `serve` and `develop` commands defaults
+
 Version 2.8
 -----------
 

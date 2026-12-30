@@ -11,19 +11,20 @@ Provides ASGI handlers.
 
 from __future__ import annotations
 
-from hashlib import md5
-from importlib import resources
+import os
 from typing import Awaitable, Callable
 
-from emmett_core.http.response import HTTPBytesResponse, HTTPResponse, HTTPStringResponse
+from emmett_core.http.response import HTTPResponse, HTTPStringResponse
 from emmett_core.protocols.asgi.handlers import HTTPHandler as _HTTPHandler, RequestCancelled, WSHandler as _WSHandler
 from emmett_core.protocols.asgi.typing import Receive, Scope, Send
 from emmett_core.utils import cachedprop
 
 from ..ctx import RequestContext, WSContext, current
 from ..debug import debug_handler, smart_traceback
-from ..libs.contenttype import contenttype
 from .wrappers import Request, Response, Websocket
+
+
+_pkg_assets_path = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "assets")) + os.sep
 
 
 class HTTPHandler(_HTTPHandler):
@@ -35,19 +36,6 @@ class HTTPHandler(_HTTPHandler):
     def error_handler(self) -> Callable[[], Awaitable[str]]:
         return self._debug_handler if self.app.debug else self.exception_handler
 
-    async def _static_content(self, content: bytes, content_type: str) -> HTTPBytesResponse:
-        content_len = str(len(content))
-        return HTTPBytesResponse(
-            200,
-            content,
-            headers={
-                "content-type": content_type,
-                "content-length": content_len,
-                "last-modified": self._internal_assets_md[1],
-                "etag": md5(f"{self._internal_assets_md[0]}_{content_len}".encode("utf8")).hexdigest(),
-            },
-        )
-
     def _static_handler(self, scope: Scope, receive: Receive, send: Send) -> Awaitable[HTTPResponse]:
         path = scope["emt.path"]
         #: handle internal assets
@@ -55,14 +43,10 @@ class HTTPHandler(_HTTPHandler):
             file_name = path[12:]
             if not file_name or file_name.endswith(".html"):
                 return self._http_response(404)
-            pkg = None
-            if "/" in file_name:
-                pkg, file_name = file_name.split("/", 1)
-            try:
-                file_contents = resources.read_binary(f"emmett.assets.{pkg}" if pkg else "emmett.assets", file_name)
-            except FileNotFoundError:
+            static_file = os.path.realpath(os.path.join(_pkg_assets_path, file_name))
+            if not static_file.startswith(_pkg_assets_path):
                 return self._http_response(404)
-            return self._static_content(file_contents, contenttype(file_name))
+            return self._static_response(static_file)
         return super()._static_handler(scope, receive, send)
 
     async def _debug_handler(self) -> str:
