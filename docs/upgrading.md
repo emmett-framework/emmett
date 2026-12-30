@@ -13,6 +13,39 @@ Just as a remind, you can update Emmett using *pip*:
 $ pip install -U emmett
 ```
 
+Version 2.9
+-----------
+
+Emmett 2.9 introduces some changes you should be aware of, and some new features.
+
+This release adds support for Python 3.15 and drops support for Python 3.10.
+
+### Breaking changes
+
+#### Removed `task-impl` command-line option
+
+The `--task-impl` option has been removed from both `develop` and `serve` commands.
+
+### Minor changes
+
+#### Server defaults and options
+
+The `serve` command now defaults to 2 threads, and both `serve` and `develop` now use the automatic runtime mode on Granian.
+
+Both commands now also accept `zuvloop` for the event loop.    
+The `serve` command also adds `--backpressure-timeout`, which defaults to 3000 milliseconds.
+
+#### JSON dependency extras
+
+Emmett 2.9 replaces the direct `orjson` dependency with `meteorjson`; the `orjson` extra remains as a compatibility alias.
+
+### New features
+
+- [RSGI](https://github.com/emmett-framework/granian/blob/v3.0.0/docs/spec/RSGI.md) spec 2.0
+- `meteorjson` dependency extra
+- `zuvloop` support
+- backpressure timeout
+
 Version 2.8
 -----------
 

@@ -6,7 +6,7 @@ Depending on your setup and preferences, there are multiple ways to run Emmett a
 Included server
 ---------------
 
-*Changed in version 2.7*
+*Changed in versions 2.9*
 
 Emmett comes with [Granian](https://github.com/emmett-framework/granian) as its HTTP server. In order to run your application in production you can just use the included `serve` command:
 
@@ -19,17 +19,19 @@ You can inspect all the available options of the `serve` command using the `--he
 | host | 0.0.0.0 | Bind address |
 | port | 8000 | Bind port |
 | workers | 1 | Number of worker processes |
-| threads | 1 | Number of threads |
-| blocking-trheads | 1 | Number of blocking threads |
-| runtime-mode | st | Runtime implementation (possible values: st,mt) |
+| threads | 2 | Number of threads |
+| blocking-threads | | Number of blocking threads |
+| runtime-mode | auto | Runtime implementation (possible values: auto,st,mt) |
 | interface | rsgi | Server interface (possible values: rsgi,asgi) |
 | http | auto | HTTP protocol version (possible values: auto,1,2) |
 | http-read-timeout | 10000 | HTTP read timeout (in milliseconds) |
 | ws/no-ws | ws | Enable/disable websockets support |
-| loop | auto | Loop implementation (possible values: auto,asyncio,rloop,uvloop) |
+| loop | auto | Loop implementation (possible values: auto,asyncio,rloop,uvloop,zuvloop) |
 | log-level | info | Logging level (possible values: debug,info,warning,error,critical) |
+| access-log/no-access-log | no-access-log | Enable/disable access log |
 | backlog | 2048 | Maximum connection queue |
 | backpressure | | Maximum number of requests to process concurrently |
+| backpressure-timeout | 3000 | Backpressure timeout (in milliseconds) |
 | ssl-certfile | | Path to SSL certificate file |
 | ssl-keyfile | | Path to SSL key file |
 
@@ -50,7 +52,7 @@ Even if Docker is not properly a deployment option, we think giving an example o
 In order to keep the image lighter, we suggest to use the *slim* Python image as a source:
 
 ```Dockerfile
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 RUN mkdir -p /usr/src/deps
 COPY requirements.txt /usr/src/deps
